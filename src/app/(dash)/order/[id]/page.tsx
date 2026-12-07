@@ -25,7 +25,7 @@ export const metadata = { title: "Detail order" };
 
 type PrivateCustomer = { id: string | null; name: string | null; wa: string | null; address: string | null; email: string | null; marketplace_ref: string | null; payment_note: string | null };
 
-export default async function OrderDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ baru?: string }> }) {
+export default async function OrderDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ baru?: string; drive?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
   const { supabase, profile } = await requireStaff();
@@ -66,6 +66,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
 
   return (
     <>
+      {sp.drive && <p className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">⚠ {sp.drive.slice(0, 300)}</p>}
       {sp.baru && <p className="mb-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">✓ SPK tersimpan. Langkah berikutnya: upload file desain, lalu tekan <b>Antri produksi</b>.</p>}
       <PageHeader
         title={`${o.no} · ${o.customer_name}`}

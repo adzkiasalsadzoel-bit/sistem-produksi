@@ -106,8 +106,8 @@ export function StageActions(p: Props) {
       {mode === "resi" && (
         <div className="flex flex-col gap-2 rounded-lg bg-slate-50 p-2">
           <Input autoFocus placeholder="No. resi" value={resi} onChange={(e) => setResi(e.target.value)} inputMode="text" />
-          <Input list="couriers" placeholder="Kurir (J&T, JNE, SPX…)" value={courier} onChange={(e) => setCourier(e.target.value)} />
-          <datalist id="couriers">{COURIERS.map((c) => <option key={c} value={c} />)}</datalist>
+          <Input list={`couriers-${p.orderId}`} placeholder="Kurir (J&T, JNE, SPX…)" value={courier} onChange={(e) => setCourier(e.target.value)} />
+          <datalist id={`couriers-${p.orderId}`}>{COURIERS.map((c) => <option key={c} value={c} />)}</datalist>
           <Button size="sm" disabled={pending || !resi.trim()} onClick={() => run(() => setResiAction(p.orderId, resi, courier))}>Simpan resi</Button>
         </div>
       )}

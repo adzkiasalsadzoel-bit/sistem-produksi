@@ -12,6 +12,8 @@ export function RealtimeRefresh({ tables = ["orders", "order_events", "designs"]
   const router = useRouter();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [live, setLive] = useState(false);
+  // Array baru tiap render → pakai kunci string agar efek tidak subscribe ulang terus-menerus
+  const tableKey = tables.join(",");
 
   useEffect(() => {
     const sb = getBrowserClient();
@@ -20,7 +22,7 @@ export function RealtimeRefresh({ tables = ["orders", "order_events", "designs"]
       timer.current = setTimeout(() => router.refresh(), 400);
     };
     let channel = sb.channel(`board-${Math.random().toString(36).slice(2)}`);
-    for (const t of tables) channel = channel.on("postgres_changes", { event: "*", schema: "public", table: t }, refresh);
+    for (const t of tableKey.split(",").filter(Boolean)) channel = channel.on("postgres_changes", { event: "*", schema: "public", table: t }, refresh);
     channel.subscribe((status: string) => setLive(status === "SUBSCRIBED"));
     const poll = setInterval(() => router.refresh(), fallbackSeconds * 1000);
     return () => {
@@ -28,7 +30,7 @@ export function RealtimeRefresh({ tables = ["orders", "order_events", "designs"]
       if (timer.current) clearTimeout(timer.current);
       sb.removeChannel(channel);
     };
-  }, [router, tables, fallbackSeconds]);
+  }, [router, tableKey, fallbackSeconds]);
 
   return (
     <span className="inline-flex items-center gap-1.5 text-xs text-slate-500" aria-live="polite">

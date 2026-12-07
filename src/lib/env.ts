@@ -15,6 +15,6 @@ export function serverEnv() {
     googleSaEmail: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL ?? "",
     googlePrivateKey: (process.env.GOOGLE_PRIVATE_KEY ?? "").replace(/\\n/g, "\n"),
     googleSharedDriveId: process.env.GOOGLE_SHARED_DRIVE_ID ?? "",
-    previewMaxDownloadMb: Number(process.env.PREVIEW_MAX_DOWNLOAD_MB ?? 150),
+    previewMaxDownloadMb: Number(process.env.PREVIEW_MAX_DOWNLOAD_MB ?? 60),
   };
 }

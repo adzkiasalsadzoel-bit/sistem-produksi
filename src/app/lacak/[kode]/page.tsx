@@ -20,8 +20,14 @@ export default async function LacakDetailPage({ params }: { params: Promise<{ ko
     await rateLimit("lacak");
     notFound();
   }
-  const { data } = await createAdminClient().rpc("track_lookup", { p_code: code });
-  const t = data as TrackResult | null;
+  let t: TrackResult | null;
+  try {
+    const { data, error } = await createAdminClient().rpc("track_lookup", { p_code: code });
+    if (error) throw error;
+    t = data as TrackResult | null;
+  } catch {
+    return <Gangguan />;
+  }
   if (!t) {
     // hanya percobaan GAGAL yang dihitung agar customer yang refresh tidak terblokir
     if (!(await rateLimit("lacak"))) return <TooMany />;
@@ -98,6 +104,16 @@ function TooMany() {
     <main className="mx-auto max-w-lg p-6 text-center">
       <h1 className="text-lg font-semibold">Terlalu banyak percobaan</h1>
       <p className="text-slate-600">Coba lagi dalam 10 menit.</p>
+    </main>
+  );
+}
+
+function Gangguan() {
+  return (
+    <main className="mx-auto max-w-lg p-6 text-center" data-testid="track-error">
+      <h1 className="text-lg font-semibold">Sistem sedang gangguan</h1>
+      <p className="text-slate-600">Maaf, status pesanan belum bisa ditampilkan. Coba lagi beberapa menit lagi atau hubungi admin via WhatsApp.</p>
+      <Link href="/lacak" className="mt-4 inline-block text-sm underline">Kembali</Link>
     </main>
   );
 }

@@ -343,3 +343,29 @@ d()("ringkasan & analisa", () => {
     expect(r.rows.every((x) => !x.nama.includes(" "))).toBe(true);
   });
 });
+
+d()("hak eksekusi fungsi", () => {
+  it("staf login tidak bisa memanggil fungsi publik/internal langsung", async () => {
+    for (const sql of [
+      "select track_lookup('ABCDEFGH')",
+      "select track_lookup_by_order('PB-2611-001', '1234')",
+      "select rate_limit_hit('x', 5, 60)",
+      "select public_settings()",
+      "select next_order_no()",
+      "select gen_track_code()",
+    ]) {
+      expect(await as("admin", (c) => fails(c, sql)), sql).toMatch(/permission denied/);
+    }
+  });
+  it("anon tidak bisa memanggil fungsi apa pun", async () => {
+    const c = await pool.connect();
+    try {
+      await c.query("begin; set local role anon");
+      expect(await fails(c, "select public_settings()")).toMatch(/permission denied/);
+      expect(await fails(c, "select dashboard_summary()")).toMatch(/permission denied/);
+    } finally {
+      await c.query("rollback");
+      c.release();
+    }
+  });
+});
